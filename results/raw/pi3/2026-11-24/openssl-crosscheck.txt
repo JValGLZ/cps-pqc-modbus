@@ -1,0 +1,12 @@
+OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)
+CPUINFO: OPENSSL_armcap=0x81
+                              sign    verify    sign/s verify/s
+ 256 bits ecdsa (nistp256)   0.0002s   0.0005s   5571.2   1923.7
+                              op      op/s
+ 256 bits ecdh (nistp256)   0.0004s   2582.7
+ 253 bits ecdh (X25519)   0.0004s   2568.7
+100x openssl genpkey P-256:
+
+real	0m2.918s
+user	0m2.174s
+sys	0m0.776s

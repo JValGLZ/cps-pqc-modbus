@@ -1,0 +1,25 @@
+host,alg,op,runs,mean_us,std_us,bytes
+pi3 [sp ECC],kyber512,keygen,30,85.028,0.211,800
+pi3 [sp ECC],kyber512,encaps,30,93.790,1.016,768
+pi3 [sp ECC],kyber512,decaps,30,78.673,1.016,
+pi3 [sp ECC],kyber768,keygen,30,122.404,0.204,1184
+pi3 [sp ECC],kyber768,encaps,30,141.114,1.056,1088
+pi3 [sp ECC],kyber768,decaps,30,124.382,1.116,
+pi3 [sp ECC],kyber1024,keygen,30,183.542,0.775,1568
+pi3 [sp ECC],kyber1024,encaps,30,208.339,1.091,1568
+pi3 [sp ECC],kyber1024,decaps,30,189.894,1.177,
+pi3 [sp ECC],x25519,keygen,30,412.469,0.268,32
+pi3 [sp ECC],x25519,derive,30,411.914,0.218,
+pi3 [sp ECC],p256,keygen,30,119.446,0.172,65
+pi3 [sp ECC],p256,derive,30,428.727,0.385,
+pi3 [sp ECC],dilithium2,keygen,30,304.846,0.522,1312
+pi3 [sp ECC],dilithium2,sign,30,910.996,15.134,2420
+pi3 [sp ECC],dilithium2,verify,30,303.523,0.424,
+pi3 [sp ECC],dilithium3,keygen,30,535.364,1.070,1952
+pi3 [sp ECC],dilithium3,sign,30,1429.254,34.174,3293
+pi3 [sp ECC],dilithium3,verify,30,503.437,0.486,
+pi3 [sp ECC],dilithium5,keygen,30,884.665,1.275,2592
+pi3 [sp ECC],dilithium5,sign,30,1868.996,31.883,4595
+pi3 [sp ECC],dilithium5,verify,30,869.705,0.772,
+pi3 [sp ECC],ecdsa-p256,sign,30,192.879,0.707,71
+pi3 [sp ECC],ecdsa-p256,verify,30,436.735,0.312,
