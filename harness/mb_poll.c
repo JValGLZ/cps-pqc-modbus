@@ -168,7 +168,9 @@ static void usage(void)
         "  --rt                       SCHED_FIFO priority 50 + mlockall (needs root/CAP_SYS_NICE)\n"
         "  --phase P --run-id ID --notes TEXT   labels written into the CSV\n"
         "  --out FILE                 CSV path (default <results-dir>/<host>/<date>/<run_id>.csv)\n"
-        "  --results-dir DIR          base dir for the default path (default results/raw)\n");
+        "  --results-dir DIR          base dir for the default path (default results/raw)\n"
+        "  --show N                   demo: every N cycles print the registers read (sensor in register 1);\n"
+        "                             printing adds time, so leave it off for measurements\n");
 }
 
 /* Close (if open) and reconnect one slave, timing it. */
@@ -186,7 +188,7 @@ int main(int argc, char **argv)
     transport_cfg cfg = {.cond = COND_C0, .timeout_ms = 1000};
     const char *host = "127.0.0.1", *phase = "P0", *run_id_arg = NULL, *out_arg = NULL, *extra = NULL;
     const char *results_dir = "results/raw", *session = "persistent", *op = "read", *server_list = NULL;
-    int port = 1502, nservers = 1, count = 1000, warmup = 20, cpu = -1, rt = 0, unit = 1, addr = 0, qty = 10;
+    int port = 1502, nservers = 1, count = 1000, warmup = 20, cpu = -1, rt = 0, unit = 1, addr = 0, qty = 10, show = 0;
     double period_ms = 100.0, deadline_ms = -1.0;
 
     static const struct option opts[] = {
@@ -196,7 +198,7 @@ int main(int argc, char **argv)
         {"addr", 1, 0, 'a'},    {"qty", 1, 0, 'Q'},      {"unit", 1, 0, 'U'},      {"timeout-ms", 1, 0, 'T'},
         {"cpu", 1, 0, 'u'},     {"rt", 0, 0, 'R'},       {"phase", 1, 0, 'f'},     {"run-id", 1, 0, 'i'},
         {"notes", 1, 0, 'N'},   {"out", 1, 0, 'o'},      {"results-dir", 1, 0, 'd'}, {"nservers", 1, 0, 'm'},
-        {"servers", 1, 0, 'L'}, {"help", 0, 0, 'h'},     {0, 0, 0, 0}};
+        {"servers", 1, 0, 'L'}, {"show", 1, 0, 'W'},     {"help", 0, 0, 'h'},     {0, 0, 0, 0}};
     int o;
     while ((o = getopt_long(argc, argv, "", opts, NULL)) != -1) {
         switch (o) {
@@ -228,6 +230,7 @@ int main(int argc, char **argv)
         case 'd': results_dir = optarg; break;
         case 'm': nservers = atoi(optarg); break;
         case 'L': server_list = optarg; break;
+        case 'W': show = atoi(optarg); break;
         default: usage(); return o == 'h' ? 0 : 2;
         }
     }
@@ -357,6 +360,16 @@ int main(int argc, char **argv)
                     p.rtt_ns = got - sent;
                     p.bytes = (int)(qlen + (size_t)n);
                     last_got = got;
+                    /* demo output: FC 0x03 reply = 7-byte MBAP, function, byte count, then 2 bytes per register */
+                    if (show > 0 && !do_write && p.status == 0 && k % show == 0 && n >= 9 + 2 * qty) {
+                        fprintf(stderr, "cycle %5d  %s:%d  rtt %6.2f ms ", k, sv[i].host, sv[i].port, (got - sent) / 1e6);
+                        for (int r = 0; r < qty && r < 4; r++) {
+                            unsigned v = ((unsigned)resp[9 + 2 * r] << 8) | resp[10 + 2 * r];
+                            if (addr + r == 1) fprintf(stderr, " reg1=%u (%.1f)", v, v / 10.0);
+                            else fprintf(stderr, " reg%d=%u", addr + r, v);
+                        }
+                        fputc('\n', stderr);
+                    }
                 }
                 if (n <= 0 || p.status < 0) { transport_close(t[i]); t[i] = NULL; }   /* reconnect next cycle */
             }
